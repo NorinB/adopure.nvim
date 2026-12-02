@@ -31,9 +31,27 @@ function AdoState:new(repository, pull_request, root_path)
     }
     self.__index = self
     self = setmetatable(o, self)
+    local err = self:load_pull_request()
+    if err then
+        vim.notify("AdoPure: the pull request description may be incomplete; " .. err, vim.log.levels.WARN)
+    end
     self:load_pull_request_iterations()
     self:load_pull_request_threads({})
     return self
+end
+
+---Fetch the complete pull request; the list of pull requests only carries a truncated description.
+---@private
+---@return string|nil err
+function AdoState:load_pull_request()
+    local pull_request, err = require("adopure.api").get_pull_request(self.active_pull_request)
+    if err or not pull_request then
+        return err or "Failed to retrieve pull request;"
+    end
+    for key, value in pairs(pull_request) do
+        self.active_pull_request[key] = value
+    end
+    return nil
 end
 
 ---@private

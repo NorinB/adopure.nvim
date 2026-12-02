@@ -506,13 +506,10 @@ local function refresh(bufnr)
         return
     end
     local state = buffer.state
-    local pull_request, err = require("adopure.api").get_pull_request(state.active_pull_request)
-    if err or not pull_request then
-        vim.notify("AdoPure: " .. (err or "failed to retrieve pull request;"), vim.log.levels.ERROR)
+    local err = state:load_pull_request()
+    if err then
+        vim.notify("AdoPure: " .. err, vim.log.levels.ERROR)
         return
-    end
-    for key, value in pairs(pull_request) do
-        state.active_pull_request[key] = value
     end
     local ok, load_err = pcall(function()
         state:load_pull_request_iterations()
